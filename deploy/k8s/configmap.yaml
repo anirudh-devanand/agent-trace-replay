@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: atr-config
+  labels:
+    app.kubernetes.io/name: agent-trace-replay
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: trace_replay
+  POSTGRES_USER: trace_replay
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  API_HOST: 0.0.0.0
+  API_PORT: "8000"
+  WORKER_ID: worker-1
+  WORKER_CONSUMER_GROUP: replay-worker
+  WORKER_METRICS_PORT: "8002"
+  NORMALIZER_CONSUMER_GROUP: normalizer
+  NORMALIZER_METRICS_PORT: "8001"

@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atr-worker
+  labels:
+    app: atr-worker
+    app.kubernetes.io/name: agent-trace-replay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: atr-worker
+  template:
+    metadata:
+      labels:
+        app: atr-worker
+    spec:
+      containers:
+        - name: worker
+          image: agent-trace-replay-worker:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 8002
+          envFrom:
+            - configMapRef:
+                name: atr-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atr-worker
+  labels:
+    app: atr-worker
+spec:
+  selector:
+    app: atr-worker
+  ports:
+    - name: metrics
+      port: 8002
+      targetPort: metrics

@@ -14,6 +14,8 @@ This project uses a number of open-source tools:
 - [Prometheus] - metrics collection
 - [Grafana] - dashboards
 - [Docker Compose] - local multi-service stack
+- [Kubernetes] - local Deployments with resource limits and health probes (`deploy/k8s`)
+- GitHub Actions - unit tests, Studio build, Compose config, Kubernetes YAML checks
 - [React] / [TypeScript] / [Vite] - Agent Trace Studio UI (`apps/studio`)
 
 ## Architecture
@@ -155,6 +157,14 @@ curl -X POST http://localhost:8000/v1/evals/compare \
 
 Open Grafana at http://localhost:3000 (`admin` / `admin`) and open **Agent Trace Replay - How to read the platform** (glossary + chart explanations are on the dashboard itself).
 
+## Local Kubernetes
+
+App Deployments (API, normalizer, worker) with CPU/memory requests and limits live in `deploy/k8s/`. This is a local-cluster layout, not a production rollout. Postgres and Kafka stay external (Compose or another namespace). See `deploy/k8s/README.md`.
+
+```sh
+kubectl apply -k deploy/k8s
+```
+
 ## Tests
 
 ```sh
@@ -207,3 +217,4 @@ See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for what the platform does not do
 [React]: https://react.dev/
 [TypeScript]: https://www.typescriptlang.org/
 [Vite]: https://vite.dev/
+[Kubernetes]: https://kubernetes.io/

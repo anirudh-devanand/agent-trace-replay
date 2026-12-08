@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atr-normalizer
+  labels:
+    app: atr-normalizer
+    app.kubernetes.io/name: agent-trace-replay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: atr-normalizer
+  template:
+    metadata:
+      labels:
+        app: atr-normalizer
+    spec:
+      containers:
+        - name: normalizer
+          image: agent-trace-replay-normalizer:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: atr-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atr-normalizer
+  labels:
+    app: atr-normalizer
+spec:
+  selector:
+    app: atr-normalizer
+  ports:
+    - name: metrics
+      port: 8001
+      targetPort: metrics

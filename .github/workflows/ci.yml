@@ -47,3 +47,31 @@ jobs:
 
       - name: Validate docker compose file
         run: docker compose config -q
+
+  k8s-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Kubernetes YAML
+        run: |
+          python -m pip install --upgrade pip pyyaml
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          root = Path("deploy/k8s")
+          paths = sorted(p for p in root.glob("*.yaml") if p.name != "kustomization.yaml")
+          assert paths, "no Kubernetes manifests found"
+          for path in paths:
+              docs = [doc for doc in yaml.safe_load_all(path.read_text()) if doc]
+              assert docs, path
+              for doc in docs:
+                  assert "apiVersion" in doc and "kind" in doc, path
+              print("ok", path, [doc["kind"] for doc in docs])
+          PY

@@ -11,7 +11,7 @@ This document describes what the platform does **not** do and what is intentiona
 ## Infrastructure
 
 - **Single-node Kafka (KRaft)** via Docker Compose. Not production-hardened: no TLS, no multi-broker cluster, no managed streaming.
-- **No Kubernetes or per-job isolation.** The API, normalizer, and worker run as Compose services.
+- **Kubernetes manifests are local-only.** `deploy/k8s` has Deployments with resource limits and health probes for a local cluster. Postgres/Kafka are not included. This is not a production rollout, managed Kafka, or Kubernetes-native job scheduling. Compose remains the supported one-command stack.
 - **No OTLP ingest.** Traces arrive via the REST ingest API only.
 
 ## Observability
