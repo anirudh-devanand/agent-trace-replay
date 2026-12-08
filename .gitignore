@@ -3,6 +3,10 @@
 .env.local
 .env.*.local
 
+# Studio
+apps/studio/node_modules/
+apps/studio/dist/
+
 # Python
 __pycache__/
 *.py[cod]

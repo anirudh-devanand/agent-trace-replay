@@ -17,6 +17,7 @@ This document describes what the platform does **not** do and what is intentiona
 ## Observability
 
 - Grafana provisions an overview dashboard for ingest, normalization, replay jobs/steps, injection kinds, and latency histograms. This is a local Compose setup, not a production observability stack.
+- **Agent Trace Studio** (`apps/studio`) is a local React viewer over the REST API. Eval scores compare replay step pass/fail (including injected failures). It does not run a live model, A/B traffic in production, or generate video.
 
 ## Out of scope
 
@@ -25,3 +26,5 @@ This document describes what the platform does **not** do and what is intentiona
 - Kubernetes-native job scheduling
 - OpenTelemetry / OTLP as a first-class ingest path
 - Public hosted demo environment (run locally with Compose)
+- Video generation, storyboards, or code-to-video models
+- Production A/B traffic or third-party feature-flag services

@@ -81,3 +81,18 @@ class TraceDetailResponse(BaseModel):
     ended_at: datetime | None
     created_at: datetime
     events: list[TraceEventOut]
+
+
+class TraceListItem(BaseModel):
+    trace_id: str
+    agent_run_id: str | None
+    source: str
+    status: str
+    started_at: datetime | None
+    ended_at: datetime | None
+    created_at: datetime
+
+
+class TraceListResponse(BaseModel):
+    items: list[TraceListItem]
+    count: int

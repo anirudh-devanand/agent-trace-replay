@@ -14,11 +14,13 @@ This project uses a number of open-source tools:
 - [Prometheus] - metrics collection
 - [Grafana] - dashboards
 - [Docker Compose] - local multi-service stack
+- [React] / [TypeScript] / [Vite] - Agent Trace Studio UI (`apps/studio`)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
+    Studio[Studio React] --> API
     Client --> API
     API --> Postgres[(PostgreSQL)]
     API --> Kafka{Kafka}
@@ -55,6 +57,7 @@ docker compose up --build
 | Readiness  | http://localhost:8000/ready  |
 | Prometheus | http://localhost:9091        |
 | Grafana    | http://localhost:3000 (admin/admin) |
+| Studio UI  | http://localhost:5173 (see below)   |
 
 ## Demo
 
@@ -72,6 +75,18 @@ Demo fixtures live under `fixtures/demo/` (10-step refund path, 8-step checkout,
 
 Then open Grafana at http://localhost:3000 (`admin` / `admin`) and look for **Agent Trace Replay - How to read the platform**. The top of that dashboard explains traces, replays, steps, and each chart in plain language.
 
+### Agent Trace Studio (React / TypeScript)
+
+After the stack and demo script have run:
+
+```sh
+cd apps/studio
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The UI lists ingested traces, a tool-call timeline, replay steps, an eval score (`passed / steps`), and a **variant compare** toggle that diffs a clean replay against an injected replay (`POST /v1/evals/compare`). This is mock-dependency replay scoring, not live LLM evaluation and not a video agent.
+
 ## Usage
 
 Ingest a sample trace:
@@ -80,6 +95,12 @@ Ingest a sample trace:
 curl -X POST http://localhost:8000/v1/traces/ingest \
   -H "Content-Type: application/json" \
   -d @fixtures/sample_ingest.json
+```
+
+List ingested traces:
+
+```sh
+curl http://localhost:8000/v1/traces
 ```
 
 Fetch a trace by ID:
@@ -123,6 +144,15 @@ curl "http://localhost:8000/v1/replays/?limit=10"
 curl "http://localhost:8000/v1/traces/trace_demo_refund/replays"
 ```
 
+Score a replay and compare a clean control against an injected treatment (`<control_id>` / `<treatment_id>` from the list above):
+
+```sh
+curl "http://localhost:8000/v1/evals/replays/<replay_id>?variant=control"
+curl -X POST http://localhost:8000/v1/evals/compare \
+  -H "Content-Type: application/json" \
+  -d '{"control_replay_id":"<control_id>","treatment_replay_id":"<treatment_id>"}'
+```
+
 Open Grafana at http://localhost:3000 (`admin` / `admin`) and open **Agent Trace Replay - How to read the platform** (glossary + chart explanations are on the dashboard itself).
 
 ## Tests
@@ -130,6 +160,7 @@ Open Grafana at http://localhost:3000 (`admin` / `admin`) and open **Agent Trace
 ```sh
 pip install -e ".[dev]"
 PYTHONPATH=src pytest tests/ -m "not integration"
+cd apps/studio && npm ci && npm run build
 ```
 
 Integration and golden e2e tests need the Compose stack up:
@@ -163,7 +194,7 @@ steps:
 
 ## Final Thoughts
 
-I built this to practice event-driven backends with Kafka and a honest mock-based take on replaying agent tool-call failures. The demo path reproduces a refund-style failure under controlled injection - not full LLM determinism.
+I built this to practice event-driven backends with Kafka and a honest mock-based take on replaying agent tool-call failures. The demo path reproduces a refund-style failure under controlled injection - not full LLM determinism. Agent Trace Studio is a local React viewer over those same replay results; it does not run a live model.
 
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for what the platform does not do.
 
@@ -173,3 +204,6 @@ See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for what the platform does not do
 [Prometheus]: https://prometheus.io/
 [Grafana]: https://grafana.com/
 [Docker Compose]: https://docs.docker.com/compose/
+[React]: https://react.dev/
+[TypeScript]: https://www.typescriptlang.org/
+[Vite]: https://vite.dev/

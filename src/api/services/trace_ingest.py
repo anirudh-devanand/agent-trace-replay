@@ -14,6 +14,8 @@ from shared.schemas.trace import (
     TraceEventOut,
     TraceIngestRequest,
     TraceIngestResponse,
+    TraceListItem,
+    TraceListResponse,
 )
 
 
@@ -108,6 +110,25 @@ async def ingest_trace(
         accepted=accepted,
         duplicates_ignored=duplicates_ignored,
     )
+
+
+async def list_traces(session: AsyncSession, limit: int = 50) -> TraceListResponse:
+    result = await session.scalars(
+        select(Trace).order_by(Trace.created_at.desc()).limit(limit)
+    )
+    items = [
+        TraceListItem(
+            trace_id=row.trace_id,
+            agent_run_id=row.agent_run_id,
+            source=row.source,
+            status=row.status,
+            started_at=row.started_at,
+            ended_at=row.ended_at,
+            created_at=row.created_at,
+        )
+        for row in result.all()
+    ]
+    return TraceListResponse(items=items, count=len(items))
 
 
 async def get_trace_detail(session: AsyncSession, trace_id: str) -> TraceDetailResponse:

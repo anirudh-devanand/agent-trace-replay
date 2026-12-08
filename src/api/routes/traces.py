@@ -5,11 +5,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.dependencies import get_db_session, get_kafka_producer, verify_api_key
 from api.services.manifest_query import ManifestNotFoundError, get_manifest_detail
 from api.services.replay_schedule import list_replays
-from api.services.trace_ingest import TraceNotFoundError, get_trace_detail, ingest_trace
+from api.services.trace_ingest import (
+    TraceNotFoundError,
+    get_trace_detail,
+    ingest_trace,
+    list_traces,
+)
 from shared.kafka.producer import KafkaEventProducer
 from shared.schemas.manifest import ManifestDetailResponse
 from shared.schemas.replay import ReplayListResponse
-from shared.schemas.trace import TraceDetailResponse, TraceIngestRequest, TraceIngestResponse
+from shared.schemas.trace import (
+    TraceDetailResponse,
+    TraceIngestRequest,
+    TraceIngestResponse,
+    TraceListResponse,
+)
 
 router = APIRouter(prefix="/v1/traces", tags=["traces"])
 
@@ -22,6 +32,15 @@ TRACE_INGESTION_DUPLICATES_TOTAL = Counter(
     "trace_ingestion_duplicates_total",
     "Duplicate trace events ignored during ingestion",
 )
+
+
+@router.get("", response_model=TraceListResponse)
+async def list_trace_jobs(
+    limit: int = 50,
+    session: AsyncSession = Depends(get_db_session),
+    _: None = Depends(verify_api_key),
+) -> TraceListResponse:
+    return await list_traces(session, limit=min(max(limit, 1), 100))
 
 
 @router.post("/ingest", status_code=status.HTTP_202_ACCEPTED, response_model=TraceIngestResponse)
